@@ -16,10 +16,10 @@ seasons:
   fbref:
     start: 2018
     end: 2025
-  # the free API-Football plan only serves these seasons (API error names the window)
+  # one paid Pro month (D-028); the free plan only serves 2022-2024
   api_football:
-    start: 2022
-    end: 2024
+    start: 2017
+    end: 2025
 
 paths:
   data_raw: data/raw
@@ -33,6 +33,9 @@ ingest:
   rate_limit_seconds: 1.0
   max_retries: 3
   backoff_base_seconds: 2.0
+  # the manifest is rewritten on every pull inside a synced folder; wait out brief locks
+  manifest_lock_attempts: 20
+  manifest_lock_wait_seconds: 0.25
   # spacing between FBref page loads (stay well under the site's rate limits)
   fbref_page_delay_seconds: 6.0
   # FBref pages sit behind bot protection that can demand an interactive
@@ -46,12 +49,52 @@ api_football:
   key_env_var: API_FOOTBALL_KEY
   # requests left untouched each day (manual probes, retries)
   daily_reserve: 5
-  # free plan caps requests per minute; 7s spacing stays under 10/min
-  request_delay_seconds: 7.0
-  # free plan rejects page > 3, so players are pulled per team (a squad fits in 3
-  # pages of 20); a team needing more is reported as truncated
-  max_page: 3
+  # Pro allows 300 requests/min (x-ratelimit-limit); 0.25s stays under it.
+  # Back to 7.0 (and max_page 3) if the plan returns to Free, which allows 10/min.
+  request_delay_seconds: 0.25
+  # players are pulled per team, 20 to a page; a team needing more pages than this is
+  # reported as truncated
+  max_page: 10
   timeout_seconds: 30
+
+# Bulk pull for the paid month (D-029): raw responses only, nothing in phases 1-5 reads it
+api_football_bulk:
+  # one SQLite file, deliberately outside the synced repo folder
+  store_path: ~/soccer-data/api_football_raw.sqlite
+  seasons:
+    start: 2015
+    end: 2025
+  # the running season waits for this date so it is as complete as the month allows
+  current_seasons: [2026]
+  current_from: "2026-11-25"
+  # /fixtures?ids= takes up to 20 matches per request
+  bundle_size: 20
+  finished_statuses: [FT, AET, PEN]
+  # checked against league names; matches are pulled last
+  excluded_name_pattern: "women|femin|frauen|damen|ladies|u\\d\\d|under |youth|reserve|primavera|junior|friendl|amateur"
+  # errors under these keys refuse the whole account, so the run stops; any other error
+  # is recorded against that one request and the run continues
+  fatal_error_keys: [requests, rateLimit, token, access, plan]
+  # pulled first within each stage: the top tiers clubs buy from, US lower divisions,
+  # and the continental cups that connect leagues to each other
+  priority_league_ids: [
+    39, 40, 41, 42, 43,            # England
+    78, 79, 80,                    # Germany
+    140, 141, 435, 436,            # Spain
+    135, 136, 138,                 # Italy
+    61, 62, 63,                    # France
+    94, 95, 88, 89, 144, 145,      # Portugal, Netherlands, Belgium
+    179, 180, 183, 184,            # Scotland
+    203, 204, 197, 218, 207, 119,  # Turkey, Greece, Austria, Switzerland, Denmark
+    113, 114, 103, 104, 106, 107,  # Sweden, Norway, Poland
+    345, 210, 286, 333, 235, 283, 271,  # Czech Rep, Croatia, Serbia, Ukraine, Russia, Romania, Hungary
+    253, 255, 489, 909, 256,       # MLS, USL Championship, USL League One, MLS Next Pro, USL League Two
+    262, 263,                      # Mexico
+    71, 72, 75, 128, 129,          # Brazil, Argentina
+    239, 240, 268, 265, 242, 250, 252, 281,  # Colombia, Uruguay, Chile, Ecuador, Paraguay, Peru
+    98, 99, 292, 293, 307, 188, 169,  # Japan, South Korea, Saudi Arabia, Australia, China
+    2, 3, 848, 13, 11, 16, 17, 12, 15,  # continental cups and the Club World Cup
+  ]
 
 crosswalk:
   # rapidfuzz token_sort_ratio threshold (0-100) for an auto-accepted match

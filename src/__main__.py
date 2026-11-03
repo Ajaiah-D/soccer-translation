@@ -60,7 +60,8 @@ def run_phase(name: str, refresh: bool = False) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m src")
     parser.add_argument("target", nargs="?", default=None,
-                        choices=PHASES + ["all", "report", "apif", "apif-status"],
+                        choices=PHASES + ["all", "report", "apif", "apif-status",
+                                          "apif-bulk", "apif-bulk-status"],
                         help="phase to run; omit for a no-op environment check")
     parser.add_argument("--refresh", action="store_true",
                         help="bypass cache and re-pull raw data (phase1 only)")
@@ -89,6 +90,17 @@ def main(argv: list[str] | None = None) -> int:
         # one day's slice of the resumable API-Football backfill (quota-bounded)
         from src.ingest.api_football import run_backfill
         run_backfill()
+        return 0
+
+    if args.target == "apif-bulk":
+        # one day's slice of the raw bulk pull (D-029)
+        from src.ingest.api_football_bulk import run
+        run()
+        return 0
+
+    if args.target == "apif-bulk-status":
+        from src.ingest.api_football_bulk import print_status
+        print_status()
         return 0
 
     if args.target == "apif-status":

@@ -67,12 +67,14 @@ Phase 2, SPI in Phase 4, API-Football by `apif`, and FBref only when live fetchi
 on. So on a fresh clone, running `phase1` is enough for its gate to pass. Phases 2 and 4
 re-pull their Wikidata and SPI files over the network when they are missing.
 
-### API-Football catalog (wide league coverage, daily backfill)
+### API-Football catalog (wide league coverage, resumable backfill)
 
-Needs a free key from dashboard.api-football.com in a gitignored `.env` file
-(`API_FOOTBALL_KEY=...`). The free plan allows 100 requests/day, seasons
-2022-2024, and pages 1-3 only, so players are pulled per team and the catalog
-fills over about four weeks; every run resumes where the last one stopped.
+Needs a key from dashboard.api-football.com in a gitignored `.env` file
+(`API_FOOTBALL_KEY=...`). The catalog was filled on one paid Pro month (DECISIONS.md
+D-028) and is complete for 2017-2025. The free plan allows only 100 requests/day,
+seasons 2022-2024 and pages 1-3, so reset `request_delay_seconds` and `max_page` in
+`config/settings.yaml` before pulling anything new on it. Every run resumes where the
+last one stopped, and cached seasons cost no requests.
 
 ```
 python -m uv run python -m src apif          # spend today's quota on uncached pages
@@ -83,10 +85,10 @@ scripts\apif_daily.cmd                        # same as apif, logged to logs\ (f
 What it pulls: per-player season stats (minutes, position, shots, key passes, tackles,
 interceptions, duels, dribbles, birth dates) for the 16 leagues in `config/leagues.yaml`
 that have an `api_football` id: the Big 5, Portugal, Netherlands, Belgium, Championship,
-Brazil, Argentina, MLS, Austria, Switzerland, Denmark and Scotland. That is 48
-league-seasons, about 2,600 requests. Each run reads the day's remaining quota from
-`/status` and keeps `api_football.daily_reserve` (5) requests unused, so a full day's
-run makes about 95 requests. Every response is cached and listed in the manifest. API
+Brazil, Argentina, MLS, Austria, Switzerland, Denmark and Scotland. That is 144
+league-seasons and 2,736 teams, with no squad cut off by the page cap. Each run reads
+the day's remaining quota from `/status` and keeps `api_football.daily_reserve` (5)
+requests unused. Every response is cached and listed in the manifest. API
 errors are never cached, so a refused request is retried on a later run. Progress is
 written to `data/outputs/api_football_catalog.md`.
 
@@ -98,8 +100,26 @@ backfill"**, runs `scripts\apif_daily.cmd` every evening and appends to
 harmonize/calibration." The backfill only fills the raw cache. None of its data reaches
 Phases 2-5, the league factors or `RUN_REPORT.md`. Leagues that only API-Football
 covers (POR1, NED1, BEL1, BRA1, ARG1, AUT1, SUI1, DEN1, SCO1) are not calibrated, and
-ENG2 is still anchor-only. Known limits: no xG or progression metrics, positions are
-only G/D/M/F, and the free plan cannot reach 2025+ seasons.
+ENG2 is still anchor-only. Known limits: no xG or progression metrics, and positions
+are only G/D/M/F.
+
+Before using seasons across eras, read D-028. Some early league-seasons have minutes
+but no stats (BEL1 2017-2019; DEN1, SCO1 and SUI1 2017-2018), BEL1 2023 is about half
+blank, a null means zero from about 2021 but a zero is stored as 0 through 2019, and
+shots per 90 drop about 20% at 2020 because the source changed, not the game.
+
+### Raw bulk pull (paid month, D-029)
+
+A separate pull keeps whole API-Football responses in one SQLite file outside the repo
+(`api_football_bulk.store_path`). It covers far more leagues and adds match detail,
+transfers, injuries and player profiles. Nothing in the pipeline reads it yet.
+
+```
+python -m uv run python -m src apif-bulk          # spend today's quota on the plan
+python -m uv run python -m src apif-bulk-status   # what the store holds, no network
+```
+
+The daily task runs it after the core job and logs to `logs\apif_daily.log`.
 
 On POSIX systems `make setup`, `make all`, `make phase1` ... wrap the same commands.
 

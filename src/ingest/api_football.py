@@ -2,11 +2,11 @@
 tackles, interceptions, duels, dribbles, ...) for the scouting-catalog leagues.
 
 The free plan allows 100 requests/day, only seasons 2022-2024, and never a page
-beyond 3 (20 players each). A league-wide /players listing runs ~50 pages, so the
-catalog is pulled per team instead: /teams for each league-season, then
-/players?league&season&team page by page (a squad fits in 3 pages; any team that
-does not is flagged as truncated, never silently cut). It is a slow, resumable
-backfill: every response is its own cached_pull, a run spends at most the day's
+beyond 3 (20 players each); seasons and page cap come from settings, which currently
+target a paid Pro month (D-028). The catalog is pulled per team: /teams for each
+league-season, then /players?league&season&team page by page (any team past the
+page cap is flagged as truncated, never silently cut). It is a resumable backfill:
+every response is its own cached_pull, a run spends at most the day's
 remaining quota (read from /status), and the next run skips everything cached. API
 errors (plan, quota, auth) raise and are never cached, so a blocked request is
 simply retried on a later day.
@@ -66,7 +66,7 @@ class BackfillResult:
 
 
 def api_football_targets() -> list[Target]:
-    """Every configured league with an API-Football id x every free-plan season."""
+    """Every configured league with an API-Football id x every configured season."""
     return [Target(code, int(spec["api_football"]), season)
             for code, spec in league_registry().items() if spec.get("api_football")
             for season in seasons("api_football")]

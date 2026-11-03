@@ -262,12 +262,12 @@ def test_cached_frame_is_none_on_miss_and_frame_on_hit(tmp_cache):
     assert len(cached_frame("src", "ep", {"k": 1})) == 1
 
 
-def test_targets_cover_every_configured_league_and_free_season():
+def test_targets_cover_every_configured_league_and_season():
     targets = api_football_targets()
     assert Target("POR1", 94, 2022) in targets
     assert Target("ENG1", 39, 2024) in targets
     assert len({t.league for t in targets}) == 16
-    assert {t.season for t in targets} == {2022, 2023, 2024}
+    assert {t.season for t in targets} == set(range(2017, 2026))
 
 
 def test_read_env_var_prefers_environment_then_env_file(tmp_path, monkeypatch):

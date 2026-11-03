@@ -6,35 +6,63 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, TypeVar
 
 import pandas as pd
 
-from src.common.config import data_path
+from src.common.config import data_path, load_settings
 from src.common.logging import get_logger
 
 log = get_logger("io")
 
 MANIFEST_NAME = "manifest.json"
 
+T = TypeVar("T")
+
 
 def _manifest_path() -> Path:
     return data_path("data_raw") / MANIFEST_NAME
 
 
+def _waiting_out_file_locks(operation: Callable[[], T]) -> T:
+    """Run a manifest file operation, waiting out a brief lock. The repo lives in a
+    synced folder and the manifest is rewritten on every pull, so a sync client holding
+    the file for a moment is routine at speed, and must not end a long backfill."""
+    cfg = load_settings()["ingest"]
+    attempts = int(cfg["manifest_lock_attempts"])
+    for attempt in range(1, attempts + 1):
+        try:
+            return operation()
+        except PermissionError:
+            if attempt == attempts:
+                raise
+            time.sleep(float(cfg["manifest_lock_wait_seconds"]))
+    raise AssertionError("unreachable")
+
+
+def _read_manifest(p: Path) -> dict[str, Any]:
+    with open(p, encoding="utf-8") as f:
+        return json.load(f)
+
+
 def _load_manifest() -> dict[str, Any]:
     p = _manifest_path()
     if p.exists():
-        with open(p, encoding="utf-8") as f:
-            return json.load(f)
+        return _waiting_out_file_locks(lambda: _read_manifest(p))
     return {}
 
 
 def _save_manifest(manifest: dict[str, Any]) -> None:
-    with open(_manifest_path(), "w", encoding="utf-8") as f:
+    """Write beside the manifest, then swap, so a failed write can never truncate it."""
+    path = _manifest_path()
+    tmp = path.with_name(f"{path.name}.tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2, sort_keys=True)
+    _waiting_out_file_locks(lambda: os.replace(tmp, path))
 
 
 def cache_key(source: str, endpoint: str, params: dict[str, Any]) -> str:

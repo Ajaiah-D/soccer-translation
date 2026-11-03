@@ -117,8 +117,8 @@ leagues:
     group: mens
     tier: ger_2
 
-# Scouting-catalog leagues: player data from API-Football only (free tier covers
-# seasons 2022-2024). Not yet part of harmonize/calibration.
+# Scouting-catalog leagues: player data from API-Football only (seasons 2017-2025,
+# see D-028). Not yet part of harmonize/calibration.
   POR1:
     name: Primeira Liga
     api_football: 94
