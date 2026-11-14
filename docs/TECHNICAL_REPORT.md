@@ -88,7 +88,7 @@ inside the American pyramid):
    have birth years);
 3. precision weight = harmonic mean of the two seasons' minutes, in 90s;
 4. directed pair factor = weighted mean log-ratio, shrunk toward 0 by
-   n/(n+4) - small samples are pulled toward "no difference", never trusted raw;
+   n/(n+4), so small samples are pulled toward "no difference" and never trusted raw;
 5. chaining: weighted least squares on the league graph, model
    log f(A->B) = s_A - s_B, anchored at MLS (s=0), weights = pair weight sums;
    solved by lstsq (rank-deficiency safe for disconnected components);
@@ -97,7 +97,7 @@ inside the American pyramid):
 
 Why multiplicative log-ratios: production rates are ratio-scaled and the spec of
 the problem is a conversion factor; log space makes chaining additive and
-shrinkage symmetric. The cost - zeros drop out - is exactly what the attrition
+shrinkage symmetric. The cost is that zeros drop out, which is what the attrition
 metric and destination-threshold sensitivity exist to expose.
 
 ## 6. Bias controls and what each one moved
@@ -111,7 +111,7 @@ metric and destination-threshold sensitivity exist to expose.
 | single-provider seam check | ASA-xG vs Understat-xG model bias in transatlantic edges | FBref-goals-both-sides factors agree with mixed-source (1.45 vs 1.40 ENG1->MLS); seam not driving results |
 | prior monotonicity gate | silent absurdities | a confident violation of a footballing prior halts the pipeline; wide-CI violations surface in diagnostics |
 
-## 7. Validation (the honest part)
+## 7. Validation
 
 - 50/50 split by person (a multi-move player cannot straddle the split).
 - Strengths AND aging curves re-estimated on the train half only; held-out
@@ -125,8 +125,8 @@ metric and destination-threshold sensitivity exist to expose.
 Current result: r = 0.580, n = 372 usable held-out moves, permutation
 p = 0.0005; strength adjustment cuts MAE 14% versus naive carry-over (0.052 vs
 0.061). The binary "success" classifier is at chance (AUC 0.43) - sticking in a
-new league depends on more than pre-move production, which is a finding, not a
-failure: rate translation is predictable, opportunity is not.
+new league depends on more than pre-move production, which is a finding rather
+than a failure. Rate translation is predictable; opportunity is not.
 
 ## 8. External anchor
 

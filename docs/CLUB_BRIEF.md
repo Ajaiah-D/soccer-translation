@@ -9,7 +9,7 @@ changes. Measure that change across every player who made a similar move, correc
 for age and playing time, and you get a conversion rate between the two leagues.
 Do it across nine leagues and 1,871 moves and you get a strength scale.
 
-No opinions, no eye test, no reputation. Just before-and-after numbers from
+It uses no opinions, eye test or reputation, only before-and-after numbers from
 1,460 players who made real moves between 2018 and 2025.
 
 ### The scale (MLS = 1.00, higher = tougher league)
@@ -39,7 +39,7 @@ the move, all else equal.
 - MLS attacker sold to the Premier League: expect roughly **74%**.
 - MLS veteran dropping to USL Championship: expect about **1.40x** his MLS rate.
 
-### The number nobody talks about: players who just do not stick
+### Players who do not stick
 
 Some moves fail so completely the player barely gets on the pitch. Those failures
 never show up in per-90 stats, so we count them separately:
@@ -48,15 +48,15 @@ never show up in per-90 stats, so we count them separately:
 - **43%** of USL Championship players moving up to MLS did not stick either.
 - Between European top flights the rate is much lower (10-25%).
 
-Translation for scouting: the conversion rates above describe players who got a
+For scouting, the conversion rates above describe players who got a
 real chance. The odds of getting that chance are a separate risk, and for the
 American pyramid it is roughly a coin flip.
 
-### Why you can trust it (and how far)
+### How far to trust it
 
 - **Tested on held-out players.** We hid half the movers, projected them using
   only their pre-move numbers, and checked the projections against reality.
-  The projections beat random shuffling decisively (372 held-out moves,
+  The projections beat random shuffling (372 held-out moves,
   1-in-2000 chance of arising by luck) and cut projection error by 14% versus
   using raw unadjusted stats.
 - **Age-corrected.** A 31-year-old declining in MLS is not evidence MLS is hard;

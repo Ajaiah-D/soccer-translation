@@ -146,10 +146,10 @@ same league has a different factor under each metric:
 
 - **`xg_xa_per90`** (xG + xA per 90): available for every calibrated league, US and
   European. `docs/CLUB_BRIEF.md` and the portfolio website use this metric, e.g.
-  **USLC 0.71**, USL1 0.68, MLSNP 0.58, ENG1 1.36.
+  USLC 0.71, USL1 0.68, MLSNP 0.58, ENG1 1.36.
 - **`goals_added_raw_per90`** (ASA goals added per 90): ASA-only, so it covers the US
   leagues only. This is `validation.primary_metric`, so `RUN_REPORT.md`'s "Key numbers"
-  line uses it, e.g. **USLC 0.79**, USL1 0.73, MLSNP 0.64.
+  line uses it, e.g. USLC 0.79, USL1 0.73, MLSNP 0.64.
 
 The two sets measure different things and do not conflict. When you quote a factor,
 name its metric. These are the numbers from the current run; rerunning the pipeline
@@ -174,7 +174,7 @@ can change them.
 
 Sources: `RUN_REPORT.md`, `data/outputs/proof_of_concept.md`, `docs/CLUB_BRIEF.md`.
 
-## Honesty guarantees
+## Safeguards
 
 - No silent imputation; dropped or excluded rows are counted in a lineage log.
 - Small samples are shrunk toward "no effect" and flagged, never hidden.

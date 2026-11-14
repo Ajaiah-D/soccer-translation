@@ -1,7 +1,7 @@
 # Extension points (seams for Stages 3 / 4 / 6)
 
-These stages are **explicitly out of scope** for this run by design for this milestone and unlock only
-after the Phase 5 review-queue item is ratified by the human. The seams below are the
+These stages are out of scope for this milestone and start only
+after the human ratifies the Phase 5 review-queue item. The seams below are the
 interfaces they consume.
 
 ## Stage 3 - stylistic-translation model
