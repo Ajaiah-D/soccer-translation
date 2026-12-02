@@ -119,7 +119,9 @@ python -m uv run python -m src apif-bulk          # spend today's quota on the p
 python -m uv run python -m src apif-bulk-status   # what the store holds, no network
 ```
 
-The daily task runs it after the core job and logs to `logs\apif_daily.log`.
+The pull ran in the daily task during the paid month and stopped when Pro ended on
+2026-12-01. The store holds 227,980 responses with 0 errors; a final copy is backed up
+outside the repo. It no longer runs on a schedule.
 
 On POSIX systems `make setup`, `make all`, `make phase1` ... wrap the same commands.
 

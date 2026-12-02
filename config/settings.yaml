@@ -49,12 +49,12 @@ api_football:
   key_env_var: API_FOOTBALL_KEY
   # requests left untouched each day (manual probes, retries)
   daily_reserve: 5
-  # Pro allows 300 requests/min (x-ratelimit-limit); 0.25s stays under it.
-  # Back to 7.0 (and max_page 3) if the plan returns to Free, which allows 10/min.
-  request_delay_seconds: 0.25
+  # Free allows 10 requests/min, so 7s stays under it. Pro ended 2026-12-01; on Pro
+  # (300/min) this was 0.25 with max_page 10 (D-028).
+  request_delay_seconds: 7.0
   # players are pulled per team, 20 to a page; a team needing more pages than this is
   # reported as truncated
-  max_page: 10
+  max_page: 3
   timeout_seconds: 30
 
 # Bulk pull for the paid month (D-029): raw responses only, nothing in phases 1-5 reads it
