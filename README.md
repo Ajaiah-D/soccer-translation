@@ -94,7 +94,8 @@ written to `data/outputs/api_football_catalog.md`.
 
 On this machine a daily Windows Task Scheduler job, **"soccer-translation apif
 backfill"**, runs `scripts\apif_daily.cmd` every evening and appends to
-`logs\apif_daily.log`.
+`logs\apif_daily.log`. The task's action is `wscript.exe scripts\run_hidden.vbs`,
+which runs the `.cmd` in a hidden console so no terminal window opens.
 
 **Status (DECISIONS.md D-026):** "The catalog is not yet wired into
 harmonize/calibration." The backfill only fills the raw cache. None of its data reaches
