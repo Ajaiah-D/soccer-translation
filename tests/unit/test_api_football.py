@@ -21,6 +21,7 @@ from src.ingest.api_football import (
     parse_teams,
     with_retries,
     write_catalog_report,
+    write_plan_status,
 )
 
 
@@ -289,3 +290,22 @@ def test_catalog_report_counts_complete_and_flags_truncated_squads(tmp_cache):
     assert "league-seasons complete: 1 of 3" in text
     assert "teams with squads past the page cap: 1" in text
     assert "| CCC | 2023 | 0 | ? | 0 |" in text
+
+
+def test_write_plan_status(tmp_path):
+    import json
+    from datetime import datetime, timezone
+
+    response = {"subscription": {"plan": "Free", "end": "2027-01-01T00:00:00+00:00",
+                                 "active": True},
+                "requests": {"current": 5, "limit_day": 100}}
+    out = write_plan_status(response, tmp_path / "sub" / "plan.json",
+                            now=datetime(2026, 12, 16, 20, 0, tzinfo=timezone.utc))
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert data == {"checked_at": "2026-12-16T20:00:00+00:00", "plan": "Free",
+                    "subscription_end": "2027-01-01T00:00:00+00:00", "active": True,
+                    "limit_day": 100, "requests_today": 5}
+    assert not (tmp_path / "sub" / "plan.tmp").exists()  # written atomically
+    # a payload missing a block still writes, with nulls
+    data = json.loads(write_plan_status({}, tmp_path / "plan.json").read_text(encoding="utf-8"))
+    assert data["plan"] is None and data["limit_day"] is None

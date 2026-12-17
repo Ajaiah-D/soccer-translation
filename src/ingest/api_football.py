@@ -17,8 +17,11 @@ calendar 2023 for MLS / Brazil / Argentina.
 
 from __future__ import annotations
 
+import json
+import os
 import time
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
@@ -310,6 +313,32 @@ def write_catalog_report(status: pd.DataFrame, result: BackfillResult | None) ->
     return out
 
 
+def write_plan_status(response: dict[str, Any], path: Path,
+                      now: datetime | None = None) -> Path:
+    """Save the plan, subscription end and daily limit from a /status response (atomic
+    write), so other tools (soccer-data, the Scouting Hub) can see when Pro returns."""
+    sub, req = response.get("subscription") or {}, response.get("requests") or {}
+    data = {
+        "checked_at": (now or datetime.now(timezone.utc)).isoformat(),
+        "plan": sub.get("plan"),
+        "subscription_end": sub.get("end"),
+        "active": sub.get("active"),
+        "limit_day": req.get("limit_day"),
+        "requests_today": req.get("current"),
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
+    return path
+
+
+def plan_status_path() -> Path:
+    """api_football_plan.json next to the bulk store (~/soccer-data, outside the repo)."""
+    store = Path(load_settings()["api_football_bulk"]["store_path"]).expanduser()
+    return store.with_name("api_football_plan.json")
+
+
 def run_backfill() -> BackfillResult:
     """CLI entry: spend today's remaining quota on uncached responses, then report."""
     cfg = load_settings()["api_football"]
@@ -319,6 +348,13 @@ def run_backfill() -> BackfillResult:
     status_payload = _get(key, "status")
     if status_payload.get("errors"):
         raise SystemExit(f"api_football status check failed: {status_payload['errors']}")
+    # the /status call above is the run's only status call: this saves its answer, no
+    # extra request
+    plan_path = write_plan_status(status_payload["response"], plan_status_path())
+    sub = status_payload["response"].get("subscription") or {}
+    log.info("api_football: plan %s (ends %s), %s requests a day; saved to %s",
+             sub.get("plan"), sub.get("end"),
+             (status_payload["response"].get("requests") or {}).get("limit_day"), plan_path)
     budget = daily_budget(status_payload["response"]["requests"], int(cfg["daily_reserve"]))
     log.info("api_football: %d requests available this run", budget)
     targets, max_page = api_football_targets(), int(cfg["max_page"])
